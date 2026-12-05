@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.17.3](https://github.com/osanderson/singpass-client-go/compare/v0.17.2...v0.17.3) (2026-12-05)
+
+
+### Bug Fixes
+
+* **deps:** bump modernc.org/sqlite from 1.63.0 to 1.64.0 ([#164](https://github.com/osanderson/singpass-client-go/issues/164)) ([fe9d755](https://github.com/osanderson/singpass-client-go/commit/fe9d755a5bc92e6a3a2528a820dd3f84d204a760))
+
 ## [0.17.2](https://github.com/osanderson/singpass-client-go/compare/v0.17.1...v0.17.2) (2026-11-28)
 
 
