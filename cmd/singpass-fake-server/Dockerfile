@@ -16,7 +16,7 @@
 # so a re-pushed tag can't change what is built and published. The builder runs
 # on the build machine's platform and cross-compiles, so a multi-platform build
 # needs no emulation.
-FROM --platform=$BUILDPLATFORM golang:1.27@sha256:01aa404fa56b604b6f48e90c1d6e2c79fe5cd78f9592f78d80303fbe171cdcc0 AS builder
+FROM --platform=$BUILDPLATFORM golang:1.27@sha256:6c84d962396dfb090cedb41e7ec9e9f979888641bb159a317a2bcb11c4f99bd5 AS builder
 
 WORKDIR /src
 
