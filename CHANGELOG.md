@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.18.0](https://github.com/osanderson/singpass-client-go/compare/v0.17.2...v0.18.0) (2026-12-07)
+
+
+### ⚠ BREAKING CHANGES
+
+* **deps:** require FAPIgo v0.91.0 at go.idfoundry.dev/fapigo ([#167](https://github.com/osanderson/singpass-client-go/issues/167))
+
+### Bug Fixes
+
+* **deps:** bump modernc.org/sqlite from 1.63.0 to 1.64.0 ([#164](https://github.com/osanderson/singpass-client-go/issues/164)) ([fe9d755](https://github.com/osanderson/singpass-client-go/commit/fe9d755a5bc92e6a3a2528a820dd3f84d204a760))
+* **deps:** require FAPIgo v0.91.0 at go.idfoundry.dev/fapigo ([#167](https://github.com/osanderson/singpass-client-go/issues/167)) ([33d4695](https://github.com/osanderson/singpass-client-go/commit/33d4695c911eacd758a4cc78eb3e6cb5344e015b))
+
 ## [0.17.2](https://github.com/osanderson/singpass-client-go/compare/v0.17.1...v0.17.2) (2026-11-28)
 
 
