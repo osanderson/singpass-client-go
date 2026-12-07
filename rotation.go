@@ -12,8 +12,8 @@ import (
 	"fmt"
 	"slices"
 
-	fapi "github.com/idfoundry/fapigo"
-	"github.com/idfoundry/fapigo/keys"
+	fapi "go.idfoundry.dev/fapigo"
+	"go.idfoundry.dev/fapigo/keys"
 )
 
 // PublishedKey is a public key and its kid, as published in the client's

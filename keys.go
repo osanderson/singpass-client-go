@@ -12,8 +12,8 @@ import (
 	"fmt"
 	"io"
 
-	fapi "github.com/idfoundry/fapigo"
-	"github.com/idfoundry/fapigo/keys"
+	fapi "go.idfoundry.dev/fapigo"
+	"go.idfoundry.dev/fapigo/keys"
 )
 
 // NewKeyManager builds the keys.KeyManager FAPIgo uses for the two signing
@@ -78,8 +78,8 @@ func newKeyManager(sig crypto.Signer, sigKID string, dpop crypto.Signer) (*rotat
 	}
 
 	km, err := keys.NewKeyManagerFromSigners([]keys.SignerSpec{
-		{Purpose: keys.ClientAuthentication, Algorithm: fapi.ES256, Signer: sig, KeyID: sigKID},
-		{Purpose: keys.DPoPProofSigning, Algorithm: fapi.ES256, Signer: dpop, KeyID: "dpop-1"},
+		{Purpose: keys.ClientAuthentication, Algorithm: fapi.ES256, Signer: keys.HoldSigner(sig), KeyID: sigKID},
+		{Purpose: keys.DPoPProofSigning, Algorithm: fapi.ES256, Signer: keys.HoldSigner(dpop), KeyID: "dpop-1"},
 	})
 	if err != nil {
 		return nil, fmt.Errorf("singpass: build key manager: %w", err)

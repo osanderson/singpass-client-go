@@ -7,9 +7,9 @@ import (
 	"slices"
 	"sync"
 
-	fapi "github.com/idfoundry/fapigo"
-	"github.com/idfoundry/fapigo/keys"
-	"github.com/idfoundry/fapigo/storage"
+	fapi "go.idfoundry.dev/fapigo"
+	"go.idfoundry.dev/fapigo/keys"
+	"go.idfoundry.dev/fapigo/storage"
 )
 
 // registry holds the registered clients and serves the lookups FAPIgo's

@@ -5,6 +5,28 @@ tightens behaviour, newest first. Patch releases (`x.y.Z`) never need code
 changes. The [CHANGELOG](CHANGELOG.md) lists every change; this page shows how
 to adapt to the ones that need edits.
 
+## v0.18.0
+
+FAPIgo v0.91.0 moves to the module path `go.idfoundry.dev/fapigo` (it was
+`github.com/idfoundry/fapigo`). This library now requires it there.
+
+- **Code that imports FAPIgo itself moves to the new path too.** The types
+  this package re-exports (`SessionStore`, `Decrypter`, `KeyManager` and the
+  rest) are FAPIgo's, and Go treats the old and new paths as different
+  modules, so a store or key backend written against
+  `github.com/idfoundry/fapigo/storage` no longer fits. Rewrite the imports
+  and requirements, then tidy:
+
+  ```sh
+  grep -rlE --include='*.go' --include=go.mod 'github\.com/idfoundry/fapigo' . |
+    xargs perl -pi -e 's#github\.com/idfoundry/fapigo#go.idfoundry.dev/fapigo#g'
+  go get go.idfoundry.dev/fapigo@v0.91.0
+  go mod tidy
+  gofmt -w .
+  ```
+
+  An integration that imports only this library needs no change.
+
 ## v0.17.0
 
 FAPIgo v0.80.0 stops sending the login state as the callback's `state`.

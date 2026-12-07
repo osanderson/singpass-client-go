@@ -1,2 +1,2 @@
-github.com/idfoundry/fapigo v0.88.0 h1:QGFf+W9tUrnjb4bOcEM3f+ZVK8ZmdVQM+z4/ET5zbVg=
-github.com/idfoundry/fapigo v0.88.0/go.mod h1:qXytU/tj1YOk8x2rneS++NghF+EyjWP3cnajLZHKe1A=
+go.idfoundry.dev/fapigo v0.91.0 h1:3gDCNELvmdwz/v58nWsmMZKX4eDecLbI1/n3DBO5lco=
+go.idfoundry.dev/fapigo v0.91.0/go.mod h1:3tKPukfwlSpgY065iMA6JamDVDp+xJxTQa9dWWD6J8Y=

@@ -45,7 +45,7 @@ import (
 	singpass "github.com/osanderson/singpass-client-go"
 	"github.com/osanderson/singpass-client-go/web"
 
-	"github.com/idfoundry/fapigo/storage"
+	"go.idfoundry.dev/fapigo/storage"
 )
 
 // Dialect selects SQL syntax: placeholders and column types.

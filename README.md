@@ -15,7 +15,7 @@ A Go library for integrating **[Singpass Login](https://docs.developer.singpass.
 over the FAPI 2.0 Security Profile — PAR, DPoP, `private_key_jwt`, PKCE,
 encrypted id_tokens and `/userinfo` — without rediscovering the
 Singpass/Corppass-specific details. The protocol is driven by
-[FAPIgo](https://github.com/idfoundry/fapigo); this library supplies the
+[FAPIgo](https://go.idfoundry.dev/fapigo); this library supplies the
 Singpass pieces.
 
 > **Unofficial.** A community project, not affiliated with or endorsed by
@@ -345,7 +345,7 @@ The project is pre-1.0 and follows semantic versioning:
   three products and a release cycle without breaking changes; from then on,
   breaking changes wait for a major version.
 
-Much of the churn so far has come from tracking [FAPIgo](https://github.com/idfoundry/fapigo),
+Much of the churn so far has come from tracking [FAPIgo](https://go.idfoundry.dev/fapigo),
 which is also pre-1.0; this library absorbs its changes where it can, so most
 FAPIgo upgrades need nothing from you.
 

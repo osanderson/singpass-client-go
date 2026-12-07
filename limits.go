@@ -3,7 +3,7 @@ package singpass
 import (
 	"time"
 
-	"github.com/idfoundry/fapigo/client"
+	"go.idfoundry.dev/fapigo/client"
 )
 
 // RecommendedLimits starts from FAPIgo's conservative defaults and applies the

@@ -15,7 +15,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/idfoundry/fapigo/fapihttp"
+	"go.idfoundry.dev/fapigo/fapihttp"
 
 	singpass "github.com/osanderson/singpass-client-go"
 	"github.com/osanderson/singpass-client-go/singpasstest"

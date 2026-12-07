@@ -9,8 +9,8 @@ import (
 	"net/url"
 	"strings"
 
-	fapi "github.com/idfoundry/fapigo"
-	"github.com/idfoundry/fapigo/server"
+	fapi "go.idfoundry.dev/fapigo"
+	"go.idfoundry.dev/fapigo/server"
 )
 
 // reject writes err, the server engine's rejection of r, as an OAuth error

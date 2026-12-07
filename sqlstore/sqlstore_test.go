@@ -16,7 +16,7 @@ import (
 	"github.com/osanderson/singpass-client-go/myinfo"
 	"github.com/osanderson/singpass-client-go/singpasstest"
 
-	"github.com/idfoundry/fapigo/storage"
+	"go.idfoundry.dev/fapigo/storage"
 	_ "modernc.org/sqlite" // registers the "sqlite" driver the tests open
 )
 
