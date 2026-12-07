@@ -10,7 +10,7 @@ import (
 	"sync"
 	"time"
 
-	fapi "github.com/idfoundry/fapigo"
+	fapi "go.idfoundry.dev/fapigo"
 )
 
 // The dashboard's paths, under the server's base URL.

@@ -68,7 +68,7 @@ unapproved scopes still fail at login.
   can tell a stale login from a failure. Verify your implementation with
   FAPIgo's contract suite in a test:
   `storage.TestSessionStoreContract(t, func() storage.SessionStore { … })`
-  (from `github.com/idfoundry/fapigo/storage`).
+  (from `go.idfoundry.dev/fapigo/storage`).
 - **The `web` helper's login sessions** (`web.Config.LoginSessions`) are a
   separate, simpler store — `web.LoginSessionStore` (`Create` / `Get` /
   `Delete`, each taking the request context). The in-memory default is lost on

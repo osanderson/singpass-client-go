@@ -6,7 +6,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/idfoundry/fapigo/storage"
+	"go.idfoundry.dev/fapigo/storage"
 )
 
 // DefaultMaxPendingLogins caps how many started-but-unfinished logins the

@@ -1,6 +1,6 @@
 # How it works
 
-This library is a thin layer over the [FAPIgo](https://github.com/idfoundry/fapigo)
+This library is a thin layer over the [FAPIgo](https://go.idfoundry.dev/fapigo)
 relying-party engine, which drives the whole FAPI 2.0 protocol. This page
 explains what Singpass and Corppass need beyond the generic flow, and which
 piece handles each part. For the non-obvious server behaviours behind these

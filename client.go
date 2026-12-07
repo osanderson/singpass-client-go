@@ -1,5 +1,5 @@
 // Package singpass wires the FAPIgo relying-party engine
-// (github.com/idfoundry/fapigo/client) to talk to the Singpass / Corppass FAPI
+// (go.idfoundry.dev/fapigo/client) to talk to the Singpass / Corppass FAPI
 // 2.0 profile. FAPIgo does all of the protocol work; this package supplies the
 // pieces FAPIgo leaves to the embedder — a key manager, a keys.Decrypter for the
 // encrypted id_token, and a session store — and encodes the Singpass-specific
@@ -38,12 +38,12 @@ import (
 	"strings"
 	"time"
 
-	fapi "github.com/idfoundry/fapigo"
-	"github.com/idfoundry/fapigo/client"
-	"github.com/idfoundry/fapigo/extension"
-	"github.com/idfoundry/fapigo/fapihttp"
-	"github.com/idfoundry/fapigo/keys"
-	"github.com/idfoundry/fapigo/storage"
+	fapi "go.idfoundry.dev/fapigo"
+	"go.idfoundry.dev/fapigo/client"
+	"go.idfoundry.dev/fapigo/extension"
+	"go.idfoundry.dev/fapigo/fapihttp"
+	"go.idfoundry.dev/fapigo/keys"
+	"go.idfoundry.dev/fapigo/storage"
 
 	"github.com/osanderson/singpass-client-go/myinfo"
 )

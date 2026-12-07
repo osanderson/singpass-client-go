@@ -7,7 +7,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/idfoundry/fapigo/keys"
+	"go.idfoundry.dev/fapigo/keys"
 )
 
 // Issuer identifiers. The product options pick one from Environment; set

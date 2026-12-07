@@ -6,7 +6,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/idfoundry/fapigo/server"
+	"go.idfoundry.dev/fapigo/server"
 )
 
 // Value returns a Myinfo data item with a value — the envelope /userinfo

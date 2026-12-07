@@ -125,7 +125,7 @@ singpass: construct client: client: dependencies: sessions must implement storag
 
       `Consume` should return (or wrap) `singpass.ErrLoginExpired` for an
       unknown, already-used or expired state. Verify it with
-      `storage.TestSessionStoreContract` from `github.com/idfoundry/fapigo/storage`.
+      `storage.TestSessionStoreContract` from `go.idfoundry.dev/fapigo/storage`.
 - [ ] **Login sessions (`web.Config.LoginSessions`, a `web.LoginSessionStore`),**
       if you use the `web` helper. These hold the signed-in identity behind the
       session cookie. The in-memory default is lost on restart and isn't

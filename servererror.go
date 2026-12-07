@@ -10,7 +10,7 @@ import (
 	"net/url"
 	"time"
 
-	"github.com/idfoundry/fapigo/client"
+	"go.idfoundry.dev/fapigo/client"
 )
 
 // ServerErrorResponse is the error response Singpass or Corppass sent: the

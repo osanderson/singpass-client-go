@@ -1,9 +1,9 @@
 package singpass
 
 import (
-	"github.com/idfoundry/fapigo/client"
-	"github.com/idfoundry/fapigo/keys"
-	"github.com/idfoundry/fapigo/storage"
+	"go.idfoundry.dev/fapigo/client"
+	"go.idfoundry.dev/fapigo/keys"
+	"go.idfoundry.dev/fapigo/storage"
 )
 
 // Aliases for the FAPIgo types that appear in this package's API, so a typical
