@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.19.0](https://github.com/osanderson/singpass-client-go/compare/v0.18.0...v0.19.0) (2026-12-22)
+
+
+### ⚠ BREAKING CHANGES
+
+* **deps:** the library needs Go 1.27.5 or later, as FAPIgo v0.92.0 does. With the default GOTOOLCHAIN=auto the go command downloads it; a GOTOOLCHAIN=local build, including the official golang Docker images, needs 1.27.5 installed. Your go.mod's go line rises to 1.27.5, which changes the tracebacklabels and (on macOS and Windows) x509sslcertoverrideplatform GODEBUG defaults. Under AssuranceProduction, New now refuses an https Issuer on a loopback host. See UPGRADING.md.
+
+### Bug Fixes
+
+* **deps:** bump FAPIgo to v0.97.0, which needs Go 1.27.5 ([8eca7f0](https://github.com/osanderson/singpass-client-go/commit/8eca7f0f27e99cc4302f20861225c99306110d99))
+
 ## [0.18.0](https://github.com/osanderson/singpass-client-go/compare/v0.17.2...v0.18.0) (2026-12-07)
 
 
