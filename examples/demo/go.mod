@@ -1,10 +1,10 @@
 module github.com/osanderson/singpass-client-go/examples/demo
 
-go 1.26.11
+go 1.27.5
 
 require github.com/osanderson/singpass-client-go v0.0.0
 
-require go.idfoundry.dev/fapigo v0.91.0 // indirect
+require go.idfoundry.dev/fapigo v0.97.0 // indirect
 
 // The library is developed alongside this example in the same repo and is not
 // published; resolve it from the local tree. go.work at the repo root does the

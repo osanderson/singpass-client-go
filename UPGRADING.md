@@ -5,6 +5,23 @@ tightens behaviour, newest first. Patch releases (`x.y.Z`) never need code
 changes. The [CHANGELOG](CHANGELOG.md) lists every change; this page shows how
 to adapt to the ones that need edits.
 
+## v0.19.0
+
+FAPIgo v0.92.0 and later need Go 1.27.5, so this library does too.
+
+- **Build with Go 1.27.5 or later.** With the default `GOTOOLCHAIN=auto`,
+  the go command downloads it. A build with `GOTOOLCHAIN=local`, including
+  one in the official `golang` Docker images, needs Go 1.27.5 installed, so
+  move a `golang:1.27` image pinned by digest to one with 1.27.5.
+- **Your `go.mod`'s `go` line rises to 1.27.5**, and two `GODEBUG` defaults
+  change with it. A goroutine's `runtime/pprof` labels now appear in
+  tracebacks (`godebug tracebacklabels=0` turns that off). On macOS and
+  Windows, setting `SSL_CERT_FILE` or `SSL_CERT_DIR` replaces the platform
+  verifier with Go's (`godebug x509sslcertoverrideplatform=0` keeps it).
+- **Under `AssuranceProduction`, `New` refuses an https `Issuer` on a
+  loopback host**, such as the fake server at `https://localhost`. Run
+  against the fake server with the default development assurance.
+
 ## v0.18.0
 
 FAPIgo v0.91.0 moves to the module path `go.idfoundry.dev/fapigo` (it was

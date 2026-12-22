@@ -7,10 +7,10 @@
 #
 #   docker build -f examples/demo/Dockerfile -t singpass-demo .
 
-# The library (via FAPIgo) needs Go 1.26.11+.
+# The library (via FAPIgo) needs Go 1.27.5+.
 # Base images are pinned by digest (Dependabot keeps the tag and digest current),
 # so a re-pushed tag can't change what is built and deployed.
-FROM golang:1.27@sha256:6c84d962396dfb090cedb41e7ec9e9f979888641bb159a317a2bcb11c4f99bd5 AS builder
+FROM golang:1.27@sha256:3e9fdd830830e9c6005d172aefd8a14aa1fd193c9975c6cb244b7810173f6d1a AS builder
 
 WORKDIR /src
 

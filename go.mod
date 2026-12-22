@@ -1,9 +1,9 @@
 module github.com/osanderson/singpass-client-go
 
-go 1.26.11
+go 1.27.5
 
 require (
-	go.idfoundry.dev/fapigo v0.91.0
+	go.idfoundry.dev/fapigo v0.97.0
 	modernc.org/sqlite v1.64.0
 )
 
