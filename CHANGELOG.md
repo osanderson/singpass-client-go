@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.19.2](https://github.com/osanderson/singpass-client-go/compare/v0.19.1...v0.19.2) (2026-12-24)
+
+
+### Bug Fixes
+
+* **web:** limit IPv6 logins per /64 and warn about insecure cookies ([#177](https://github.com/osanderson/singpass-client-go/issues/177)) ([9b7557c](https://github.com/osanderson/singpass-client-go/commit/9b7557c7114dc40770d3c4c6cbd95c9d16b8e3fc))
+
 ## [0.19.1](https://github.com/osanderson/singpass-client-go/compare/v0.19.0...v0.19.1) (2026-12-23)
 
 
