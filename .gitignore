@@ -36,5 +36,8 @@ go.work.sum
 examples/demo/keys/
 *.pem
 
+# Written to the workspace by google-github-actions/auth (deploy.yml)
+gha-creds-*.json
+
 # macOS
 .DS_Store

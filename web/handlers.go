@@ -22,6 +22,8 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"strings"
+	"sync"
 	"time"
 
 	singpass "github.com/osanderson/singpass-client-go"
@@ -65,7 +67,8 @@ type Config struct {
 	LoginSessions LoginSessionStore
 
 	// Cookies controls cookie names, TTLs and attributes. The zero value uses
-	// DefaultCookieConfig(false); set Cookies.Secure true behind HTTPS.
+	// DefaultCookieConfig(false); set Cookies.Secure true behind HTTPS. The
+	// first login that arrives over HTTPS without it logs a warning.
 	Cookies CookieConfig
 
 	// Logger receives warnings (e.g. state mismatches) and the id_token
@@ -116,6 +119,8 @@ type Handlers struct {
 	onError         func(http.ResponseWriter, *http.Request, *App, error)
 
 	limiter *rateLimiter // nil: no limit
+
+	warnInsecure sync.Once // the insecure-cookies warning
 }
 
 // New builds a Handlers from cfg, applying defaults for every optional field.
@@ -198,11 +203,25 @@ func (h *Handlers) Mux() *http.ServeMux {
 	return mux
 }
 
+// overHTTPS reports whether the browser seems to have used HTTPS, directly or
+// through a proxy. A client can forge X-Forwarded-Proto, so use this only to
+// decide whether to log a warning.
+func overHTTPS(r *http.Request) bool {
+	proto, _, _ := strings.Cut(r.Header.Get("X-Forwarded-Proto"), ",")
+	return r.TLS != nil || strings.EqualFold(strings.TrimSpace(proto), "https")
+}
+
 // Login runs PAR, sets the per-app state cookie, and redirects the browser to
 // the authorization server.
 func (h *Handlers) Login(a *App) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		setNoStore(w)
+		if !h.cookies.Secure && overHTTPS(r) {
+			h.warnInsecure.Do(func() {
+				h.log.Warn("web: serving HTTPS with cookies that are not Secure; " +
+					"set Config.Cookies to web.DefaultCookieConfig(true)")
+			})
+		}
 		if h.limiter != nil {
 			if ok, retry := h.limiter.allow(r); !ok {
 				h.log.Warn("login rate limited", "app", a.Name)

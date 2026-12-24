@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"log/slog"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -103,6 +104,91 @@ func TestRateLimiterSweepsRefilledClients(t *testing.T) {
 	rl.allow(&http.Request{RemoteAddr: "192.0.2.3:1"})
 	if len(rl.buckets) != 1 {
 		t.Errorf("%d buckets after the sweep, want only the new client's", len(rl.buckets))
+	}
+}
+
+// One client usually has a whole IPv6 /64, so moving to another address in it
+// must not get around the limit, with the default key or a custom one.
+func TestLoginRateLimitGroupsIPv6(t *testing.T) {
+	forwarded := func(r *http.Request) string { return r.Header.Get("X-Forwarded-For") }
+	for name, key := range map[string]func(*http.Request) string{"default key": nil, "custom key": forwarded} {
+		t.Run(name, func(t *testing.T) {
+			auth := &countingAuth{}
+			app := &App{Name: "login", Auth: auth}
+			h := New(Config{Apps: []*App{app}, LoginRateLimit: &LoginRateLimit{Burst: 1, Every: time.Hour, Key: key}})
+			for _, tc := range []struct {
+				ip   string
+				want int
+			}{
+				{"2001:db8:0:1::1", http.StatusFound},
+				{"2001:db8:0:1:ffff::2", http.StatusTooManyRequests}, // same /64
+				{"2001:db8:0:2::1", http.StatusFound},                // another /64
+			} {
+				req := httptest.NewRequest(http.MethodGet, "/login/login", nil)
+				if key == nil {
+					req.RemoteAddr = net.JoinHostPort(tc.ip, "1234")
+				} else {
+					req.Header.Set("X-Forwarded-For", tc.ip)
+				}
+				rec := httptest.NewRecorder()
+				h.Login(app)(rec, req)
+				if rec.Code != tc.want {
+					t.Errorf("login from %s: status %d, want %d", tc.ip, rec.Code, tc.want)
+				}
+			}
+		})
+	}
+}
+
+func TestGroupIPv6(t *testing.T) {
+	for key, want := range map[string]string{
+		"198.51.100.7":        "198.51.100.7",
+		"::ffff:198.51.100.7": "198.51.100.7",
+		"2001:db8::1":         "2001:db8::/64",
+		"fe80::1%eth0":        "fe80::/64",
+		"user-42":             "user-42",
+		"":                    "",
+	} {
+		if got := groupIPv6(key); got != want {
+			t.Errorf("groupIPv6(%q) = %q, want %q", key, got, want)
+		}
+	}
+}
+
+func TestInsecureCookiesWarning(t *testing.T) {
+	const warning = "cookies that are not Secure"
+	for _, tc := range []struct {
+		name   string
+		secure bool
+		target string
+		proto  string
+		want   int
+	}{
+		{"plain HTTP", false, "http://rp.example/login/login", "", 0},
+		{"HTTPS", false, "https://rp.example/login/login", "", 1},
+		{"HTTPS proxy", false, "http://rp.example/login/login", "https", 1},
+		{"several proxies", false, "http://rp.example/login/login", "https, http", 1},
+		{"HTTPS, secure cookies", true, "https://rp.example/login/login", "https", 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var logs bytes.Buffer
+			app := &App{Name: "login", Auth: &countingAuth{}}
+			h := New(Config{
+				Apps:    []*App{app},
+				Cookies: CookieConfig{Secure: tc.secure},
+				Logger:  slog.New(slog.NewTextHandler(&logs, nil)),
+			})
+			for range 2 { // warns once, not on every login
+				req := httptest.NewRequest(http.MethodGet, tc.target, nil)
+				if tc.proto != "" {
+					req.Header.Set("X-Forwarded-Proto", tc.proto)
+				}
+				h.Login(app)(httptest.NewRecorder(), req)
+			}
+			if got := strings.Count(logs.String(), warning); got != tc.want {
+				t.Errorf("%d warnings, want %d; logs: %s", got, tc.want, logs.String())
+			}
+		})
 	}
 }
 

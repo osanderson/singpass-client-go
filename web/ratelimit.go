@@ -5,6 +5,7 @@ import (
 	"math"
 	"net"
 	"net/http"
+	"net/netip"
 	"strconv"
 	"sync"
 	"time"
@@ -33,6 +34,10 @@ type LoginRateLimit struct {
 	// balancer that is the proxy's address, so return the client address it
 	// reports instead — only a part of the request the proxy sets, never one
 	// the client can supply, or a client can pick a new key for every request.
+	//
+	// A key that is an IPv6 address counts as its /64 network, whether it
+	// comes from Key or the default: one client usually has a whole /64, and
+	// could otherwise use a new address for every request.
 	Key func(*http.Request) string
 }
 
@@ -69,7 +74,7 @@ func newRateLimiter(l LoginRateLimit) *rateLimiter {
 // allow takes a token from r's bucket. When it is empty, it reports how long
 // until the next token.
 func (rl *rateLimiter) allow(r *http.Request) (ok bool, retryAfter time.Duration) {
-	key, now := rl.key(r), rl.now()
+	key, now := groupIPv6(rl.key(r)), rl.now()
 	rl.mu.Lock()
 	defer rl.mu.Unlock()
 	if !now.Before(rl.nextSweep) {
@@ -108,6 +113,22 @@ func remoteIP(r *http.Request) string {
 		return r.RemoteAddr
 	}
 	return host
+}
+
+// groupIPv6 returns the /64 network of a key that is an IPv6 address. Any other
+// key is returned as it is, except that an IPv4-mapped IPv6 address becomes the
+// IPv4 address: those all share one /64.
+func groupIPv6(key string) string {
+	ip, err := netip.ParseAddr(key)
+	if err != nil || ip.Is4() {
+		return key
+	}
+	if ip.Is4In6() {
+		return ip.Unmap().String()
+	}
+	// The address is IPv6, so 64 is a valid prefix length. Prefix drops the zone.
+	network, _ := ip.Prefix(64)
+	return network.String()
 }
 
 // retryAfterSeconds formats d for a Retry-After header, rounded up.
