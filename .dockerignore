@@ -4,6 +4,8 @@
 .github
 **/.env
 **/*.pem
+# Written to the workspace by google-github-actions/auth (deploy.yml).
+gha-creds-*.json
 examples/demo/keys
 go.work
 go.work.sum

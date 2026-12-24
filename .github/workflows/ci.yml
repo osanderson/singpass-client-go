@@ -9,6 +9,9 @@ name: CI
 on:
   pull_request:
   workflow_call:
+    secrets:
+      SONAR_TOKEN:
+        required: false
 
 permissions:
   contents: read

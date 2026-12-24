@@ -158,8 +158,10 @@ singpass: construct client: client: dependencies: sessions must implement storag
       (and fill the in-memory session store, locking everyone else out). Set
       `web.Config.LoginRateLimit`; behind a proxy or load balancer, give it a
       `Key` that returns the client address the proxy appends (for example the
-      last `X-Forwarded-For` entry), never one the client can set. Not using
-      the `web` helper? Rate-limit the route that calls `BeginLogin`.
+      last `X-Forwarded-For` entry), never one the client can set. IPv6
+      addresses are limited per /64, since one client usually has a whole one.
+      Not using the `web` helper? Rate-limit the route that calls
+      `BeginLogin`, and group IPv6 addresses the same way.
 - [ ] **Render logout as a same-origin `<form method="post">`.** `web` rejects
       GET and cross-origin logout requests.
 - [ ] **Keep personal data out of the login session.** By default the `web`
