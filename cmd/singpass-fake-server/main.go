@@ -72,7 +72,9 @@
 // The servers use plain HTTP unless TLS is configured. -tls-ca-dir serves
 // HTTPS with a certificate from a test CA kept in that directory: created on
 // first use, it covers the host names in -singpass-url and -corppass-url and
-// localhost, and apps trust its ca.pem. -tls-cert and -tls-key serve your own
+// localhost, and apps trust its ca.pem. The CA lasts a year and can issue
+// certificates for those names only, so after changing a URL's host name,
+// remove ca.pem and ca-key.pem to make a new one. -tls-cert and -tls-key serve your own
 // certificate instead. With TLS, the URLs are https. HTTPS lets an app reach
 // the servers at a name that isn't loopback, such as a Docker Compose service
 // name.
@@ -300,12 +302,15 @@ func serverTLSConfig(tlsFlags tlsSettings, specs []serverSpec, stdout io.Writer)
 	if !tlsFlags.on() {
 		return nil, nil
 	}
-	tlsConfig, err := tlsFlags.serverConfig(certHosts(specs))
+	tlsConfig, ca, err := tlsFlags.serverConfig(certHosts(specs))
 	if err != nil {
 		return nil, err
 	}
-	if tlsFlags.caDir != "" {
-		fmt.Fprintf(stdout, "HTTPS with a test CA: trust %s in your app\n", filepath.Join(tlsFlags.caDir, caCertFile))
+	if ca != nil {
+		fmt.Fprintf(stdout, "HTTPS with a test CA: trust %s in your app (expires %s)\n", filepath.Join(tlsFlags.caDir, caCertFile), ca.NotAfter.Format(time.DateOnly))
+		if !restricted(ca) {
+			fmt.Fprintf(stdout, "This test CA can issue a certificate for any site, so its key is a risk wherever the CA is trusted. To make one limited to the fake server's host names, %s.\n", replaceCA(tlsFlags.caDir))
+		}
 	}
 	return tlsConfig, nil
 }

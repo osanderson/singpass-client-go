@@ -261,7 +261,8 @@ HTTPS:
 
 - Set `FAKE_TLS_CA_DIR=/certs`. The fake server creates a test CA there on
   first start and issues itself a certificate for the host names in
-  `FAKE_SINGPASS_URL` and `FAKE_CORPPASS_URL`, plus `localhost`.
+  `FAKE_SINGPASS_URL` and `FAKE_CORPPASS_URL`, plus `localhost`. The CA can
+  only issue certificates for those names, and lasts a year.
 - Set those URLs to the names your app uses. With TLS, `http://` URLs become
   `https://`.
 - Share `/certs` with your app, and have it trust `/certs/ca.pem`. The CA
@@ -338,6 +339,23 @@ with your app's port published. For a browser to reach the fake server at
 `https://singpass:5156`, add `127.0.0.1 singpass corppass` to your hosts
 file, publish ports 5156 and 5157, and trust `ca.pem` in the browser or your
 system. Headless tests with the `X-Custom-*` headers need none of that.
+
+The test CA's key, `ca-key.pem`, sits beside `ca.pem`. To keep it from being
+used to impersonate other sites to whatever trusts the CA:
+
+- **The CA is limited to the fake server's host names.** Go and OpenSSL
+  (which Node.js and Python use) refuse a certificate it issues for any
+  other name. Not every client checks this on a CA it trusts, so don't rely
+  on it alone.
+- **Remove the CA from your browser or system when you finish testing**, and
+  only trust it there if you need a browser to reach the fake server.
+- **After changing a URL's host name, or when the CA expires**, the fake
+  server stops with a message. Remove `ca.pem` and `ca-key.pem` from the
+  volume (or the volume itself) and start it again to make a new CA, then
+  trust the new `ca.pem` wherever you had installed the old one. Apps that
+  read it from the shared volume need no change.
+- **A CA made by an earlier version** has no such limit and lasts ten years.
+  It keeps working, with a notice at startup. Replace it the same way.
 
 To use your own certificate instead, for example from
 [mkcert](https://github.com/FiloSottile/mkcert), mount it and set
