@@ -5,6 +5,7 @@ import (
 	"context"
 	"crypto"
 	"crypto/ecdsa"
+	"crypto/rand"
 	"crypto/x509"
 	"encoding/pem"
 	"net"
@@ -12,6 +13,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/osanderson/singpass-client-go/keyfile"
 )
@@ -72,7 +74,7 @@ func TestRunTLSCADir(t *testing.T) {
 // With -tls-cert and -tls-key, the servers serve that certificate.
 func TestRunTLSOwnCert(t *testing.T) {
 	dir := t.TempDir()
-	ca, caKey, err := loadOrCreateCA(filepath.Join(dir, "ca"))
+	ca, caKey, err := loadOrCreateCA(filepath.Join(dir, "ca"), []string{"localhost", "127.0.0.1"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -115,12 +117,19 @@ func TestRunTLSOwnCert(t *testing.T) {
 func TestRunTLSErrors(t *testing.T) {
 	dir := t.TempDir()
 	mismatched := filepath.Join(dir, "mismatched")
-	if _, _, err := loadOrCreateCA(mismatched); err != nil {
+	if _, _, err := loadOrCreateCA(mismatched, []string{"localhost", "127.0.0.1"}); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.Remove(filepath.Join(mismatched, "ca-key.pem")); err != nil {
 		t.Fatal(err)
 	}
+	// A CA made for other host names than the URLs now use.
+	otherHosts := filepath.Join(dir, "other-hosts")
+	if _, _, err := loadOrCreateCA(otherHosts, []string{"singpass", "127.0.0.1", "::1"}); err != nil {
+		t.Fatal(err)
+	}
+	expired := filepath.Join(dir, "expired")
+	writeCA(t, expired, func(c *x509.Certificate) { c.NotAfter = time.Now().Add(-time.Hour) })
 	garbled := filepath.Join(dir, "garbled")
 	if err := os.MkdirAll(garbled, 0o755); err != nil {
 		t.Fatal(err)
@@ -136,6 +145,8 @@ func TestRunTLSErrors(t *testing.T) {
 		"cert alone":         {[]string{"-tls-cert", "c.pem"}, "go together"},
 		"missing cert":       {[]string{"-tls-cert", filepath.Join(dir, "c.pem"), "-tls-key", filepath.Join(dir, "k.pem"), "-corppass-addr", ""}, "-tls-cert / -tls-key"},
 		"mismatched CA":      {[]string{"-tls-ca-dir", mismatched, "-corppass-addr", ""}, "doesn't match"},
+		"CA for other hosts": {[]string{"-tls-ca-dir", otherHosts, "-corppass-addr", ""}, `"localhost" is not permitted`},
+		"expired CA":         {[]string{"-tls-ca-dir", expired, "-corppass-addr", ""}, "expired on"},
 		"garbled CA":         {[]string{"-tls-ca-dir", garbled, "-corppass-addr", ""}, "not a PEM certificate"},
 		"healthcheck, no CA": {[]string{"-healthcheck", "-tls-ca-dir", filepath.Join(dir, "absent"), "-corppass-addr", ""}, "no such file"},
 	} {
@@ -156,7 +167,7 @@ func TestCertHosts(t *testing.T) {
 			t.Errorf("httpsURL(%q) = %q, want %q", in, got, want)
 		}
 	}
-	ca, caKey, err := loadOrCreateCA(t.TempDir())
+	ca, caKey, err := loadOrCreateCA(t.TempDir(), []string{"singpass", "127.0.0.1"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -167,6 +178,95 @@ func TestCertHosts(t *testing.T) {
 	leaf, _ := x509.ParseCertificate(cert.Certificate[0])
 	if strings.Join(leaf.DNSNames, " ") != "singpass" || len(leaf.IPAddresses) != 1 {
 		t.Errorf("SANs = %v %v", leaf.DNSNames, leaf.IPAddresses)
+	}
+}
+
+// A new test CA lasts a year and is only good for TLS server certificates for
+// its own host names: one its key issues for another name isn't trusted.
+func TestCAIsRestricted(t *testing.T) {
+	dir := t.TempDir()
+	ca, caKey, err := loadOrCreateCA(dir, []string{"singpass", "localhost", "127.0.0.1", "::1"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if life := ca.NotAfter.Sub(ca.NotBefore); life > caLifetime+2*time.Hour {
+		t.Errorf("the CA lasts %v, want about %v", life, caLifetime)
+	}
+	if !restricted(ca) {
+		t.Error("the CA is not restricted")
+	}
+	roots := x509.NewCertPool()
+	roots.AddCert(ca)
+	for host, wantOK := range map[string]bool{
+		"singpass": true, "localhost": true, "127.0.0.1": true, "::1": true,
+		"bank.example": false, "singpass.example": false, "192.0.2.1": false, "2001:db8::1": false,
+	} {
+		cert, err := issueServerCert(ca, caKey, []string{host})
+		if err != nil {
+			t.Fatal(err)
+		}
+		leaf, _ := x509.ParseCertificate(cert.Certificate[0])
+		_, err = leaf.Verify(x509.VerifyOptions{Roots: roots, KeyUsages: []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth}})
+		if (err == nil) != wantOK {
+			t.Errorf("certificate for %s: trusted = %v (%v), want %v", host, err == nil, err, wantOK)
+		}
+		if err := checkCACovers(ca, cert, dir); (err == nil) != wantOK {
+			t.Errorf("checkCACovers for %s: %v, want ok = %v", host, err, wantOK)
+		}
+	}
+	// A certificate can't outlast the CA.
+	cert, err := issueServerCert(ca, caKey, []string{"singpass"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if leaf, _ := x509.ParseCertificate(cert.Certificate[0]); leaf.NotAfter.After(ca.NotAfter) {
+		t.Errorf("the certificate expires %v, after the CA %v", leaf.NotAfter, ca.NotAfter)
+	}
+	if _, _, err := loadOrCreateCA(t.TempDir(), []string{"singpass"}); err == nil {
+		t.Error("made a CA with no IP address to restrict it to")
+	}
+}
+
+// A CA from before the fake server restricted them still works, with a notice
+// saying how to replace it.
+func TestRunTLSUnrestrictedCA(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "certs")
+	writeCA(t, dir, func(c *x509.Certificate) {
+		c.PermittedDNSDomains, c.PermittedIPRanges, c.ExtKeyUsage = nil, nil, nil
+		c.NotAfter = time.Now().AddDate(10, 0, 0)
+	})
+	spAddr := freeAddr(t)
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	var out, log lockedBuffer
+	done := make(chan error, 1)
+	go func() {
+		done <- run(ctx, []string{"-tls-ca-dir", dir, "-singpass-addr", spAddr, "-corppass-addr", ""}, &out, &log)
+	}()
+	waitFor(t, &out, "X-Custom-NRIC")
+	if !strings.Contains(out.String(), "can issue a certificate for any site") || !strings.Contains(out.String(), "remove ca.pem and ca-key.pem") {
+		t.Errorf("no notice about the unrestricted CA: %s", out.String())
+	}
+	smokeLogins(t, trustingClient(t, filepath.Join(dir, "ca.pem")), "https://"+spAddr+"/fapi", "")
+	cancel()
+	<-done
+}
+
+// writeCA writes a CA to dir like the one loadOrCreateCA makes, changed by edit.
+func writeCA(t *testing.T, dir string, edit func(*x509.Certificate)) {
+	t.Helper()
+	ca, key, err := loadOrCreateCA(dir, []string{"localhost", "127.0.0.1"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	tmpl := *ca
+	edit(&tmpl)
+	der, err := x509.CreateCertificate(rand.Reader, &tmpl, &tmpl, &key.PublicKey, key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, caCertFile), pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: der}), 0o644); err != nil {
+		t.Fatal(err)
 	}
 }
 
