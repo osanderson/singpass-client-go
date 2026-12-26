@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.19.4](https://github.com/osanderson/singpass-client-go/compare/v0.19.3...v0.19.4) (2026-12-25)
+
+
+### Bug Fixes
+
+* **singpass-fake-server:** limit the test CA to the server's host names and one year ([#182](https://github.com/osanderson/singpass-client-go/issues/182)) ([6bbe19c](https://github.com/osanderson/singpass-client-go/commit/6bbe19c9e8d871b2b0d24479f747e6bda647882d))
+
 ## [0.19.3](https://github.com/osanderson/singpass-client-go/compare/v0.19.2...v0.19.3) (2026-12-25)
 
 
