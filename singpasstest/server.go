@@ -744,7 +744,7 @@ func (s *Server) handleUserInfo(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
-	jwe, serr := s.srv.SignUserInfoResponse(r.Context(), c.stored, claims)
+	jwe, serr := s.srv.SignUserInfoResponse(r.Context(), c.stored.ID(), claims)
 	if serr != nil {
 		writeServerError(w, serr)
 		return
