@@ -116,11 +116,11 @@ type Dependencies struct {
 	Assurance AssuranceLevel
 
 	// HTTPClient is the base client for discovery, JWKS, PAR, token and
-	// /userinfo calls. Nil builds one with fapihttp.NewClient, whose
+	// /userinfo calls. Nil builds one with fapihttp.NewHTTPClient, whose
 	// transport refuses private and loopback addresses when it dials, with
 	// AllowLoopbackHTTP and AllowedPrivateHosts as its exceptions and
 	// HTTPTimeout as its Timeout. Under AssuranceProduction, a client you
-	// supply must come from fapihttp.NewClient too (copying it to change
+	// supply must come from fapihttp.NewHTTPClient too (copying it to change
 	// Timeout is fine), with its transport unchanged: for mutual TLS or a
 	// private CA, set fapihttp.TransportConfig's Certificates or RootCAs.
 	HTTPClient *http.Client
@@ -401,7 +401,7 @@ func checkAssurance(opts Options, deps Dependencies) error {
 }
 
 // checkProductionHTTPClient requires a supplied HTTPClient to be
-// fapihttp.NewClient's, intact and without a loopback exception, before
+// fapihttp.NewHTTPClient's, intact and without a loopback exception, before
 // discovery uses it: only that transport keeps a fetched URL off internal
 // hosts. A test may replace it to reach the checks after discovery.
 var checkProductionHTTPClient = func(c *http.Client) error {
@@ -410,7 +410,7 @@ var checkProductionHTTPClient = func(c *http.Client) error {
 	}
 	h, ok := fapihttp.HardeningOf(c)
 	if !ok {
-		return errors.New("singpass: Dependencies.HTTPClient must come from fapihttp.NewClient under AssuranceProduction, with its transport unchanged " +
+		return errors.New("singpass: Dependencies.HTTPClient must come from fapihttp.NewHTTPClient under AssuranceProduction, with its transport unchanged " +
 			"(no proxy, dialer or TLS change, and not cloned or wrapped), or be left nil: for mutual TLS or a private CA, " +
 			"set fapihttp.TransportConfig's Certificates or RootCAs")
 	}
@@ -420,14 +420,14 @@ var checkProductionHTTPClient = func(c *http.Client) error {
 	return nil
 }
 
-// defaultHTTPClient is fapihttp.NewClient's hardened client, with deps'
+// defaultHTTPClient is fapihttp.NewHTTPClient's hardened client, with deps'
 // loopback and private-host exceptions and HTTPTimeout.
 func defaultHTTPClient(deps Dependencies) (*http.Client, error) {
 	cfg := fapihttp.RecommendedTransportConfig()
 	cfg.AllowLoopbackHosts = deps.AllowLoopbackHTTP
 	cfg.AllowLoopbackHTTP = deps.AllowLoopbackHTTP
 	cfg.AllowedPrivateHosts = deps.AllowedPrivateHosts
-	c, err := fapihttp.NewClient(cfg)
+	c, err := fapihttp.NewHTTPClient(cfg)
 	if err != nil {
 		return nil, fmt.Errorf("singpass: build HTTP client: %w", err)
 	}
@@ -440,7 +440,7 @@ func defaultHTTPClient(deps Dependencies) (*http.Client, error) {
 // the issuer's verification keys: resolved from the JWKS URI it advertises,
 // cached and auto-refreshing.
 func discover(ctx context.Context, base *http.Client, issuer fapi.URL, deps Dependencies, urlOpts []fapi.URLOption) (client.DiscoveredMetadata, keys.IssuerKeySource, error) {
-	fetcher, err := fapihttp.New(base, fapihttp.Config{
+	fetcher, err := fapihttp.NewFetcher(base, fapihttp.FetcherConfig{
 		MaxResponseBytes:    1 << 20,
 		RequestTimeout:      deps.HTTPTimeout,
 		MaxRedirects:        5,

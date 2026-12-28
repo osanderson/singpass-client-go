@@ -749,7 +749,7 @@ func (s *Server) handleUserInfo(w http.ResponseWriter, r *http.Request) {
 		writeServerError(w, serr)
 		return
 	}
-	note(w, authz.ClientID, "sent the Myinfo data of "+strings.TrimSpace(persona.label()+" "+persona.Name))
+	note(w, string(authz.ClientID), "sent the Myinfo data of "+strings.TrimSpace(persona.label()+" "+persona.Name))
 	authz.SetDPoPNonce(w.Header())
 	w.Header().Set("Content-Type", "application/jwt")
 	_, _ = io.WriteString(w, jwe)
@@ -760,7 +760,7 @@ func (s *Server) userInfoClaims(p Persona, authz resource.AuthorizationContext) 
 	out := make(map[string]json.RawMessage)
 	sub := authz.ClientSubject
 	if s.cfg.Issuer == Corppass && s.cfg.CorppassUserInfoSubClientID {
-		sub = authz.ClientID // Corppass's former deviation
+		sub = string(authz.ClientID) // Corppass's former deviation
 	}
 	var err error
 	if out["sub"], err = json.Marshal(sub); err != nil {
@@ -848,9 +848,6 @@ func (s *Server) AuthorizeAs(ctx context.Context, redirectURL string, as LoginAs
 
 func writeAuthorizationAction(w http.ResponseWriter, action server.AuthorizationAction) {
 	switch v := action.(type) {
-	case server.RedirectResponse:
-		w.Header().Set("Location", v.Destination.String())
-		w.WriteHeader(http.StatusFound)
 	case server.LocalErrorResponse:
 		writeServerError(w, v.Error)
 	default:

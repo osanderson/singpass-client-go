@@ -7,12 +7,13 @@ import (
 	"time"
 
 	"go.idfoundry.dev/fapigo/storage"
+	"go.idfoundry.dev/fapigo/storage/storagetest"
 )
 
 // TestMemorySessionStoreContract runs FAPIgo's own SessionStore contract suite
 // (round-trip, single-use consume, concurrent consume has one winner).
 func TestMemorySessionStoreContract(t *testing.T) {
-	storage.TestSessionStoreContract(t, func() storage.SessionStore { return NewMemorySessionStore(0) })
+	storagetest.TestSessionStoreContract(t, func() storage.SessionStore { return NewMemorySessionStore(0) })
 }
 
 type stepClock struct{ t time.Time }

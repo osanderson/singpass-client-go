@@ -5,6 +5,39 @@ tightens behaviour, newest first. Patch releases (`x.y.Z`) never need code
 changes. The [CHANGELOG](CHANGELOG.md) lists every change; this page shows how
 to adapt to the ones that need edits.
 
+## v0.20.0
+
+FAPIgo v0.104.0 removes the earlier names of its HTTP client and fetcher,
+and v0.103.0 changes the text of its client errors.
+
+- **Build a `Dependencies.HTTPClient` of your own with
+  `fapihttp.NewHTTPClient`**, which `fapihttp.NewClient` was an earlier name
+  of. The build fails until you rename it; nothing else about it changes:
+
+  ```go
+  cfg := fapihttp.RecommendedTransportConfig()
+  httpClient, err := fapihttp.NewHTTPClient(cfg) // was fapihttp.NewClient
+  ```
+
+  If your code also names `fapihttp.Client`, `Config`, `New` or
+  `RecommendedConfig`, they are now `Fetcher`, `FetcherConfig`, `NewFetcher`
+  and `RecommendedFetcherConfig`. An integration that leaves `HTTPClient`
+  unset needs no change.
+- **Error text names the kind of failure differently.** An error response
+  from Singpass or Corppass now reads `client: server_response: …` where it
+  read `client: invalid_response: …`, and a request that got no answer
+  reads `client: transport: …` where it read `client: internal: …`. Change
+  any log search or alert that matches the old text. `ErrorCode`,
+  `ServerError`, `IsTemporary` and `ErrLoginExpired` work as before.
+- **A test of your own `SessionStore`** that runs FAPIgo's contract suite
+  calls `storagetest.TestSessionStoreContract`, in
+  `go.idfoundry.dev/fapigo/storage/storagetest`, where it called
+  `storage.TestSessionStoreContract`.
+- **Code that uses FAPIgo directly** for other things has more to change:
+  see FAPIgo's own `UPGRADING.md` for v0.103.0 and v0.104.0.
+
+Logins in progress during the deploy aren't affected.
+
 ## v0.19.0
 
 FAPIgo v0.92.0 and later need Go 1.27.5, so this library does too.

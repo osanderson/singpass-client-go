@@ -140,24 +140,24 @@ func TestDPoPKeyMisuse(t *testing.T) {
 
 // allowFakeHTTPInProduction lets a production test reach the checks after
 // discovery through fakeIssuer's in-memory transport, which isn't
-// fapihttp.NewClient's.
+// fapihttp.NewHTTPClient's.
 func allowFakeHTTPInProduction(t *testing.T) {
 	saved := checkProductionHTTPClient
 	checkProductionHTTPClient = func(*http.Client) error { return nil }
 	t.Cleanup(func() { checkProductionHTTPClient = saved })
 }
 
-// Under production, a supplied HTTPClient must be fapihttp.NewClient's,
+// Under production, a supplied HTTPClient must be fapihttp.NewHTTPClient's,
 // intact and without a loopback exception, and is refused before discovery
 // uses it.
 func TestProductionHTTPClientMustBeHardened(t *testing.T) {
-	hardened, err := fapihttp.NewClient(fapihttp.RecommendedTransportConfig())
+	hardened, err := fapihttp.NewHTTPClient(fapihttp.RecommendedTransportConfig())
 	if err != nil {
 		t.Fatal(err)
 	}
 	loopbackCfg := fapihttp.RecommendedTransportConfig()
 	loopbackCfg.AllowLoopbackHosts = true
-	loopback, err := fapihttp.NewClient(loopbackCfg)
+	loopback, err := fapihttp.NewHTTPClient(loopbackCfg)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -170,8 +170,8 @@ func TestProductionHTTPClientMustBeHardened(t *testing.T) {
 		c    *http.Client
 		want string // "" = accepted
 	}{
-		"plain":         {&http.Client{}, "must come from fapihttp.NewClient"},
-		"cloned":        {&proxied, "must come from fapihttp.NewClient"},
+		"plain":         {&http.Client{}, "must come from fapihttp.NewHTTPClient"},
+		"cloned":        {&proxied, "must come from fapihttp.NewHTTPClient"},
 		"loopback":      {loopback, "allows loopback addresses"},
 		"NewClient's":   {hardened, ""},
 		"copy, timeout": {&longer, ""},
@@ -189,12 +189,12 @@ func TestProductionHTTPClientMustBeHardened(t *testing.T) {
 		ClientID: "c", RedirectURI: "https://rp.example/cb", Scopes: []string{"openid"},
 		SigningKey: newECKey(t), SigningKID: "s", EncryptionKey: newECKey(t), EncryptionKID: "e", DPoPKey: newECKey(t),
 	}, Dependencies{HTTPClient: fakeIssuer(t, discoveryDoc()), KeyCustody: KeyCustody{Durable: true}})
-	if err == nil || !strings.Contains(err.Error(), "Dependencies.HTTPClient must come from fapihttp.NewClient") {
+	if err == nil || !strings.Contains(err.Error(), "Dependencies.HTTPClient must come from fapihttp.NewHTTPClient") {
 		t.Errorf("NewLogin err = %v, want the HTTPClient refused", err)
 	}
 }
 
-// The default HTTP client is fapihttp.NewClient's, with only the loopback
+// The default HTTP client is fapihttp.NewHTTPClient's, with only the loopback
 // and private-host exceptions Dependencies asks for.
 func TestDefaultHTTPClientIsHardened(t *testing.T) {
 	for name, tc := range map[string]struct {
@@ -213,7 +213,7 @@ func TestDefaultHTTPClientIsHardened(t *testing.T) {
 			}
 			h, ok := fapihttp.HardeningOf(c)
 			if !ok {
-				t.Fatal("default HTTP client isn't fapihttp.NewClient's")
+				t.Fatal("default HTTP client isn't fapihttp.NewHTTPClient's")
 			}
 			if h.AllowsLoopback() != tc.loopback || !slices.Equal(h.AllowedPrivateHosts(), tc.private) {
 				t.Errorf("loopback %v, private hosts %v; want %v, %v", h.AllowsLoopback(), h.AllowedPrivateHosts(), tc.loopback, tc.private)
