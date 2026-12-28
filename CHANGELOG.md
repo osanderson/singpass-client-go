@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.20.0](https://github.com/osanderson/singpass-client-go/compare/v0.19.5...v0.20.0) (2026-12-28)
+
+
+### ⚠ BREAKING CHANGES
+
+* **deps:** FAPIgo v0.104.0 removes fapihttp.NewClient, so build a Dependencies.HTTPClient of your own with fapihttp.NewHTTPClient; fapihttp.Client, Config, New and RecommendedConfig are likewise Fetcher, FetcherConfig, NewFetcher and RecommendedFetcherConfig. Error text for a server's error response now reads "client: server_response" where it read "client: invalid_response". See UPGRADING.md.
+
+### Bug Fixes
+
+* **deps:** bump FAPIgo to v0.104.0 ([bdd4fad](https://github.com/osanderson/singpass-client-go/commit/bdd4fad6d39ef6098a0edb3a927f56b04f45b525))
+
 ## [0.19.5](https://github.com/osanderson/singpass-client-go/compare/v0.19.4...v0.19.5) (2026-12-27)
 
 
