@@ -80,7 +80,7 @@ client, err := singpass.NewMyinfo(ctx, singpass.MyinfoOptions{
 - [ ] **`HTTPClient` / `HTTPTimeout`** suit your egress: timeouts, and
       direct access to `id.singpass.gov.sg` / `id.corppass.gov.sg`. Under
       `AssuranceProduction`, a client of your own must come from
-      `fapihttp.NewClient`, with its transport unchanged, and can't use an
+      `fapihttp.NewHTTPClient`, with its transport unchanged, and can't use an
       HTTP proxy (`HTTPS_PROXY` included): route egress at the network level
       instead.
 - [ ] **Myinfo Business: the `/userinfo` `sub` check.** Corppass has fixed its

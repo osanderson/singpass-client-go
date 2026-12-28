@@ -61,7 +61,7 @@ func smokeLogins(t *testing.T, hc *http.Client, sp, cp string) {
 	}
 }
 
-// trustingClient returns fapihttp.NewClient's hardened client, as
+// trustingClient returns fapihttp.NewHTTPClient's hardened client, as
 // docs/docker.md recommends, trusting the CA certificates in the PEM file
 // caFile and allowing the issuers' hosts, which resolve to private or
 // loopback addresses.
@@ -83,7 +83,7 @@ func trustingClient(t *testing.T, caFile string, issuers ...string) *http.Client
 			cfg.AllowedPrivateHosts = append(cfg.AllowedPrivateHosts, u.Hostname())
 		}
 	}
-	hc, err := fapihttp.NewClient(cfg)
+	hc, err := fapihttp.NewHTTPClient(cfg)
 	if err != nil {
 		t.Fatal(err)
 	}

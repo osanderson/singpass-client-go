@@ -4,7 +4,7 @@ Find the symptom, then the cause and the fix. Errors from Singpass or Corppass
 end with the server's error code, e.g.
 
 ```
-singpass: begin authorization: client: invalid_response: no matching client key: authorization server error: invalid_client
+singpass: begin authorization: client: server_response: no matching client key: authorization server error: invalid_client
 ```
 
 — here the pushed authorization request (PAR, sent by `BeginLogin`) failed

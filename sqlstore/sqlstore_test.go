@@ -17,6 +17,7 @@ import (
 	"github.com/osanderson/singpass-client-go/singpasstest"
 
 	"go.idfoundry.dev/fapigo/storage"
+	"go.idfoundry.dev/fapigo/storage/storagetest"
 	_ "modernc.org/sqlite" // registers the "sqlite" driver the tests open
 )
 
@@ -41,7 +42,7 @@ func newStore(t *testing.T, cfg Config) *Store {
 // TestSessionsContract runs FAPIgo's own SessionStore contract suite:
 // round trip, single-use consume, and one winner among concurrent consumes.
 func TestSessionsContract(t *testing.T) {
-	storage.TestSessionStoreContract(t, func() storage.SessionStore { return newStore(t, Config{}).Sessions() })
+	storagetest.TestSessionStoreContract(t, func() storage.SessionStore { return newStore(t, Config{}).Sessions() })
 }
 
 func TestSessionsDeclareProductionCapabilities(t *testing.T) {
