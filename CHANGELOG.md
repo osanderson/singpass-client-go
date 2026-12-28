@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.20.1](https://github.com/osanderson/singpass-client-go/compare/v0.20.0...v0.20.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* **deps:** bump FAPIgo to v0.104.1 ([#188](https://github.com/osanderson/singpass-client-go/issues/188)) ([05fdea4](https://github.com/osanderson/singpass-client-go/commit/05fdea406fe609de11ef0b7b6cdfaa77dd27602e))
+
 ## [0.20.0](https://github.com/osanderson/singpass-client-go/compare/v0.19.5...v0.20.0) (2026-12-28)
 
 
